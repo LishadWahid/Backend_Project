@@ -1,6 +1,6 @@
 import type { IncomingMessage } from "http";
 
-export const parseBody = (req: IncomingMessage) : Promise<any> => {
+export const bodyParser = (req: IncomingMessage) : Promise<any> => {
     let body = "";
     return new Promise((resolve, reject) => {
         req.on("data", (chunk) => {
@@ -8,7 +8,7 @@ export const parseBody = (req: IncomingMessage) : Promise<any> => {
         });
         req.on("end", () => {
             try {
-                resolve(body);
+                resolve(JSON.parse(body));
             } catch (error) {
                 reject(error);
             }
