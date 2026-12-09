@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from "http";
 import { createProduct, productService } from "../service/product.service";
 import type { IProduct } from "../types/products";
 import { bodyParser } from "../utils/parseBody";
+import { sendResponse } from "../utils/sendResponse";
 
 const productController = async (req: IncomingMessage, res: ServerResponse) => {
   // Product -> GET, PUT, POST
@@ -30,37 +31,35 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
     //     },
     // ];
 
-    const products = productService();
-    
-
-    res.writeHead(200, { "Content-type": "application/json" });
-    res.end(
-      JSON.stringify({
-        message: "Products retrived successfully!!!",
-        data: products,
-      }),
-    );
-  } else if (method === "GET" && id !== null) {
-    const products = productService(); // [{}, {}, {}]
-    const product = products.find((p: IProduct) => p.id === id);
-
-    if (!product) {
-      res.writeHead(404, { "Content-type": "application/json" });
-      res.end(
-        JSON.stringify({
-          message: "Product Not Found!!!",
-          // data: product
-        }),
+    try {
+      const products = productService();
+      sendResponse(
+        res,
+        true,
+        200,
+        "Products retrieved successfully!!!",
+        products,
       );
+    } catch (error) {
+      sendResponse(res, false, 500, "Internal Server Error!!!");
     }
-
-    res.writeHead(200, { "Content-type": "application/json" });
-    res.end(
-      JSON.stringify({
-        message: "Products retrived successfully!!!",
-        data: product,
-      }),
-    );
+  } else if (method === "GET" && id !== null) {
+    try {
+      const products = productService();
+      const product = products.find((p: IProduct) => p.id === id);
+      if (!product) {
+        return sendResponse(res, false, 404, "Product Not Found!!!");
+      }
+      sendResponse(
+        res,
+        true,
+        200,
+        "Product retrieved successfully!!!",
+        product,
+      );
+    } catch (error) {
+      sendResponse(res, false, 500, "Internal Server Error!!!");
+    }
   } else if (method === "POST" && url === "/products") {
     // "abcd" => "a", "b", "c", "d" => "abcd"
     const body = await bodyParser(req);
@@ -75,13 +74,18 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
     products.push(newProduct);
     createProduct(products);
 
-    res.writeHead(201, { "Content-type": "application/json" });
-    res.end(
-      JSON.stringify({
-        message: "Products created successfully!!!",
-        // data: product
-      }),
-    );
+    try {
+      sendResponse(
+        res,
+        true,
+        201,
+        "Product created successfully!!!",
+        newProduct,
+      );
+    } catch (error) {
+      sendResponse(res, false, 500, "Internal Server Error!!!");
+    }
+    
   } else if (method === "PUT" && id !== null) {
     const body = await bodyParser(req);
     const products = productService(); // [{}, {}, {}]
@@ -105,13 +109,19 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
     products[index] = { id: products[index].id, ...body };
 
     createProduct(products);
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(
-      JSON.stringify({
-        message: "Product updated successfully!",
-        data: products[index],
-      }),
-    );
+    
+    try {
+      sendResponse(
+        res,
+        true,
+        200,
+        "Product updated successfully!!!",
+        products[index],
+      );
+    } catch (error) {
+      sendResponse(res, false, 500, "Internal Server Error!!!");
+    }
+
   } else if (method === "DELETE" && id !== null) {
     const products = productService(); // [{}, {}, {}]
     const index = products.findIndex((p: IProduct) => p.id === id);
@@ -131,15 +141,12 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
 
     products.splice(index, 1);
     createProduct(products);
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(
-      JSON.stringify({
-        message: "Product deleted successfully!",
-      }),
-    );
-
+    try {
+      sendResponse(res, true, 200, "Product deleted successfully!!!");
+    } catch (error) {
+      sendResponse(res, false, 500, "Internal Server Error!!!");
+    }
   }
-
 };
 
 export default productController;

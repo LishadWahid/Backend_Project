@@ -1,6 +1,7 @@
 import { createServer, IncomingMessage, Server, ServerResponse } from "http";
 import routeHandler from "./routes/route";
 import { register } from "module";
+import config from "./config";
 
 const server: Server = createServer((req: IncomingMessage, res: ServerResponse)=> {
     // console.log("request:", req)
@@ -9,6 +10,6 @@ const server: Server = createServer((req: IncomingMessage, res: ServerResponse)=
     // console.log(req.method);
     routeHandler(req, res);
 });
-server.listen(5001, () => {
-    console.log("Server is running successfully!!")
+server.listen(config.port, () => {
+    console.log(`Server is running on port ${config.port}`);
 });
